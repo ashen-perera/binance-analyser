@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binance Futures Pro Analysis Bot</title>
+    <meta name="description" content="Real-time Binance Futures technical analysis with EMA crossover signals, RSI momentum, and smart risk management.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ===== LOGIN SCREEN ===== -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-card">
+            <div class="login-logo">
+                <svg class="logo-icon" viewBox="0 0 32 32" width="36" height="36">
+                    <defs>
+                        <linearGradient id="logoGradLogin" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00e5ff"/>
+                            <stop offset="100%" style="stop-color:#7c4dff"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="2" y="18" width="5" height="12" rx="1.5" fill="url(#logoGradLogin)" opacity="0.6"/>
+                    <rect x="9" y="12" width="5" height="18" rx="1.5" fill="url(#logoGradLogin)" opacity="0.75"/>
+                    <rect x="16" y="6" width="5" height="24" rx="1.5" fill="url(#logoGradLogin)" opacity="0.9"/>
+                    <rect x="23" y="2" width="5" height="28" rx="1.5" fill="url(#logoGradLogin)"/>
+                </svg>
+                <h2>Quantum <span class="accent">Futures Pro</span></h2>
+            </div>
+            <p class="login-subtitle">Access real-time technical analysis & risk management</p>
+            
+            <form id="loginForm">
+                <div class="input-field">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required autocomplete="username">
+                </div>
+                <div class="input-field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password">
+                </div>
+
+                <div class="exchange-selection">
+                    <label>Select Exchange</label>
+                    <div class="exchange-grid">
+                        <div class="exchange-card active" data-exchange="binance">
+                            <span class="exch-badge">Binance</span>
+                            <span class="exch-desc">Futures Market</span>
+                        </div>
+                        <div class="exchange-card" data-exchange="bybit">
+                            <span class="exch-badge">Bybit</span>
+                            <span class="exch-desc">Linear Perp</span>
+                        </div>
+                        <div class="exchange-card" data-exchange="okx">
+                            <span class="exch-badge">OKX</span>
+                            <span class="exch-desc">USDT Swap</span>
+                        </div>
+                        <div class="exchange-card" data-exchange="bitget">
+                            <span class="exch-badge">Bitget</span>
+                            <span class="exch-desc">USDT Perp</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login">Launch Analyzer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== MAIN APP ===== -->
+    <div class="app hidden" id="mainApp">
+        <!-- ===== HEADER ===== -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 32 32" width="28" height="28">
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00e5ff"/>
+                                <stop offset="100%" style="stop-color:#7c4dff"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="2" y="18" width="5" height="12" rx="1.5" fill="url(#logoGrad)" opacity="0.6"/>
+                        <rect x="9" y="12" width="5" height="18" rx="1.5" fill="url(#logoGrad)" opacity="0.75"/>
+                        <rect x="16" y="6" width="5" height="24" rx="1.5" fill="url(#logoGrad)" opacity="0.9"/>
+                        <rect x="23" y="2" width="5" height="28" rx="1.5" fill="url(#logoGrad)"/>
+                    </svg>
+                    <h1>Quantum <span class="accent">Futures Pro</span></h1>
+                </div>
+                <div class="live-badge" id="liveBadge">
+                    <span class="pulse-dot"></span>
+                    <span>LIVE</span>
+                </div>
+                <button class="btn-switch-exchange" id="btnSwitchExchange">Switch Exchange</button>
+            </div>
+            <div class="header-right">
+                <div class="price-ticker">
+                    <span class="ticker-symbol" id="tickerSymbol">BTCUSDT</span>
+                    <span class="ticker-price" id="tickerPrice">--</span>
+                    <span class="ticker-change" id="tickerChange">--%</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===== CONTROLS BAR ===== -->
+        <div class="controls-bar">
+            <div class="controls-left">
+                <div class="control-group">
+                    <label for="symbolSelect">Symbol</label>
+                    <select id="symbolSelect">
+                        <option value="BTCUSDT">BTC / USDT</option>
+                        <option value="ETHUSDT">ETH / USDT</option>
+                        <option value="BNBUSDT">BNB / USDT</option>
+                        <option value="SOLUSDT">SOL / USDT</option>
+                        <option value="XRPUSDT">XRP / USDT</option>
+                        <option value="DOGEUSDT">DOGE / USDT</option>
+                        <option value="ADAUSDT">ADA / USDT</option>
+                        <option value="AVAXUSDT">AVAX / USDT</option>
+                        <option value="DOTUSDT">DOT / USDT</option>
+                        <option value="LINKUSDT">LINK / USDT</option>
+                        <option value="MATICUSDT">MATIC / USDT</option>
+                        <option value="ARBUSDT">ARB / USDT</option>
+                        <option value="OPUSDT">OP / USDT</option>
+                        <option value="APTUSDT">APT / USDT</option>
+                        <option value="SUIUSDT">SUI / USDT</option>
+                    </select>
+                </div>
+                <div class="timeframe-group">
+                    <label>Timeframe</label>
+                    <div class="tf-buttons" id="tfButtons">
+                        <button data-tf="1m">1m</button>
+                        <button data-tf="5m">5m</button>
+                        <button data-tf="15m">15m</button>
+                        <button data-tf="1h" class="active">1h</button>
+                        <button data-tf="4h">4h</button>
+                        <button data-tf="1d">1D</button>
+                    </div>
+                </div>
+            </div>
+            <div class="controls-right">
+                <div class="control-group compact">
+                    <label for="walletBalance">Balance ($)</label>
+                    <input type="number" id="walletBalance" value="100" min="1" step="1">
+                </div>
+                <div class="control-group compact">
+                    <label for="riskPercent">Risk (%)</label>
+                    <input type="number" id="riskPercent" value="2" min="0.5" max="10" step="0.5">
+                </div>
+                <div class="control-group compact">
+                    <label for="tpMultiplier">TP ×</label>
+                    <input type="number" id="tpMultiplier" value="2.0" min="0.5" max="10" step="0.5">
+                </div>
+                <div class="control-group compact">
+                    <label for="slMultiplier">SL ×</label>
+                    <input type="number" id="slMultiplier" value="1.5" min="0.5" max="5" step="0.5">
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="main-content">
+            <!-- Chart Area -->
+            <section class="chart-section">
+                <div class="chart-header">
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="legend-dot ema50"></span>EMA 50</span>
+                        <span class="legend-item"><span class="legend-dot ema200"></span>EMA 200</span>
+                        <span class="legend-item"><span class="legend-dot buy-dot"></span>Buy Signal</span>
+                        <span class="legend-item"><span class="legend-dot sell-dot"></span>Sell Signal</span>
+                    </div>
+                </div>
+                <div id="chartContainer" class="chart-container">
+                    <div class="chart-loading" id="chartLoading">
+                        <div class="spinner"></div>
+                        <span>Loading market data...</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Sidebar -->
+            <aside class="dashboard-section">
+                <div class="dash-title">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
+                        <path d="M3 3h14v2H3V3zm0 4h14v2H3V7zm0 4h10v2H3v-2zm0 4h7v2H3v-2z" opacity="0.8"/>
+                    </svg>
+                    Analysis Dashboard
+                </div>
+
+                <!-- Market Trend -->
+                <div class="dash-card" id="trendCard">
+                    <div class="dash-label">Market Structure</div>
+                    <div class="dash-value" id="marketTrend">
+                        <span class="trend-text">Analyzing...</span>
+                    </div>
+                </div>
+
+                <!-- Signal -->
+                <div class="dash-card signal-card" id="signalCard">
+                    <div class="dash-label">Active Signal</div>
+                    <div class="dash-value signal-value" id="signalType">WAITING</div>
+                </div>
+
+                <div class="dash-divider"></div>
+
+                <!-- Entry -->
+                <div class="dash-card">
+                    <div class="dash-row">
+                        <span class="dash-label">Suggested Entry</span>
+                        <span class="dash-value mono entry-val" id="entryPrice">--</span>
+                    </div>
+                </div>
+
+                <!-- TP -->
+                <div class="dash-card tp-card">
+                    <div class="dash-row">
+                        <span class="dash-label">🎯 Take Profit</span>
+                        <span class="dash-value mono tp-val" id="tpPrice">--</span>
+                    </div>
+                </div>
+
+                <!-- SL -->
+                <div class="dash-card sl-card">
+                    <div class="dash-row">
+                        <span class="dash-label">🛑 Stop Loss</span>
+                        <span class="dash-value mono sl-val" id="slPrice">--</span>
+                    </div>
+                </div>
+
+                <div class="dash-divider"></div>
+
+                <!-- Leverage -->
+                <div class="dash-card lev-card">
+                    <div class="dash-row">
+                        <span class="dash-label">⚙️ Leverage</span>
+                        <span class="dash-value mono lev-val" id="leverage">--</span>
+                    </div>
+                </div>
+
+                <!-- Position Size -->
+                <div class="dash-card size-card">
+                    <div class="dash-row">
+                        <span class="dash-label">💰 Trade Size</span>
+                        <span class="dash-value mono size-val" id="positionSize">--</span>
+                    </div>
+                </div>
+
+                <!-- Risk/Reward -->
+                <div class="dash-card rr-card">
+                    <div class="dash-row">
+                        <span class="dash-label">📐 Risk:Reward</span>
+                        <span class="dash-value mono rr-val" id="riskReward">--</span>
+                    </div>
+                </div>
+
+                <div class="dash-divider"></div>
+
+                <!-- Indicators Panel -->
+                <div class="dash-card indicators-card">
+                    <div class="dash-label" style="margin-bottom: 10px;">Live Indicators</div>
+                    <div class="indicator-row">
+                        <span class="ind-name">EMA 50</span>
+                        <span class="ind-value mono" id="ema50Val">--</span>
+                    </div>
+                    <div class="indicator-row">
+                        <span class="ind-name">EMA 200</span>
+                        <span class="ind-value mono" id="ema200Val">--</span>
+                    </div>
+                    <div class="indicator-row">
+                        <span class="ind-name">RSI (14)</span>
+                        <span class="ind-value mono" id="rsiVal">--</span>
+                    </div>
+                    <div class="indicator-row">
+                        <span class="ind-name">ATR (14)</span>
+                        <span class="ind-value mono" id="atrVal">--</span>
+                    </div>
+                </div>
+
+                <!-- Signal History -->
+                <div class="dash-card history-card">
+                    <div class="dash-label" style="margin-bottom: 10px;">Recent Signals</div>
+                    <div class="signal-history" id="signalHistory">
+                        <div class="history-empty">No signals yet</div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- ===== SIGNAL TOAST ===== -->
+        <div class="signal-toast" id="signalToast">
+            <div class="toast-icon" id="toastIcon">▲</div>
+            <div class="toast-content">
+                <div class="toast-title" id="toastTitle">New Signal</div>
+                <div class="toast-msg" id="toastMsg">--</div>
+            </div>
+            <button class="toast-close" id="toastClose">&times;</button>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
